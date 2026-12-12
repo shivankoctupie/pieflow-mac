@@ -98,6 +98,12 @@ final class DictationController: ObservableObject {
             else if canStart { begin(handsFree: true) }
         case .cancel:
             if isRecording { cancel(silent: false) }
+        case .yield:
+            // Fn + Control is slave's: drop this dictation quietly, nothing is pasted.
+            if case .recording(let hf) = phase, !hf {
+                Log.write("dictation yielded: Control joined fn (slave's Fn + Control)")
+                cancel(silent: true)
+            }
         case .transform(let digit):
             if canStart, let tf = store.transforms.first(where: { $0.hotkeyDigit == digit }) { runTransform(tf) }
         }

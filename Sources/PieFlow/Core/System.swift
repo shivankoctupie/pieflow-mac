@@ -93,7 +93,9 @@ enum LoginItem {
 
 /// Global key watcher. Handles push to talk, hands-free lock, Esc to cancel and transform shortcuts.
 final class HotkeyMonitor {
-    enum Event { case pressDown, pressUp, handsFree, cancel, transform(Int) }
+    /// `yield`: Control joined a fn press. Fn + Control is slave's notch shortcut on this Mac (hold to
+    /// talk to slave), so that press is not a dictation and PieFlow backs off without a sound.
+    enum Event { case pressDown, pressUp, handsFree, cancel, transform(Int), yield }
 
     var onEvent: ((Event) -> Void)?
     var hotkey: HotkeyChoice = .fn
@@ -107,6 +109,8 @@ final class HotkeyMonitor {
     private var keyDown = false
     private var lastDown = Date.distantPast
     private var lastUp = Date.distantPast
+    /// The current fn press has had Control in it, so it belongs to slave, not to dictation.
+    private var yielded = false
     private(set) var isListening = false
     private var loggedFailure = false
 
@@ -157,16 +161,35 @@ final class HotkeyMonitor {
         let code = event.getIntegerValueField(.keyboardEventKeycode)
         let flags = event.flags
 
+        // Control pressed while fn is held (either Control key): give the press to slave.
+        if type == .flagsChanged, hotkey == .fn, keyDown, !yielded, code != hotkey.keyCode, flags.contains(.maskControl) {
+            yielded = true
+            DispatchQueue.main.async { self.onEvent?(.yield) }
+            return Unmanaged.passUnretained(event)
+        }
+
         if type == .flagsChanged, code == hotkey.keyCode {
             let down = isHotkeyFlagSet(flags)
             if down && !keyDown {
                 keyDown = true
+                // Control already down when fn comes: never start. lastDown stays put so this press
+                // cannot count as the first half of a double tap.
+                if hotkey == .fn, flags.contains(.maskControl) {
+                    yielded = true
+                    return Unmanaged.passUnretained(event)
+                }
                 let now = Date()
                 let doubleTap = now.timeIntervalSince(lastUp) < 0.35 && lastUp.timeIntervalSince(lastDown) < 0.3
                 lastDown = now
                 DispatchQueue.main.async { self.onEvent?(doubleTap ? .handsFree : .pressDown) }
             } else if !down && keyDown {
                 keyDown = false
+                if yielded {
+                    // A slave press: nothing to stop, and no double tap credit for the next fn.
+                    yielded = false
+                    lastUp = .distantPast
+                    return Unmanaged.passUnretained(event)
+                }
                 lastUp = Date()
                 DispatchQueue.main.async { self.onEvent?(.pressUp) }
             }
