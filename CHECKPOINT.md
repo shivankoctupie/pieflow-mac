@@ -2,6 +2,8 @@
 
 Phase: 1.0.12 released (2026-11-21). main and tag v1.0.12 are at 15fc399; releases/latest returns v1.0.12 and the public download matches its checksum. The website is live at https://shivankoctupie.github.io/pieflow-mac/ (GitHub Pages, main branch, docs/ folder; every push to main redeploys it). The repository is public with its description, homepage and topics set.
 
+On main, not released yet (2026-12-12): with fn as the key, a press that has Control in it is left to slave's notch (Fn + Control on this Mac). Control after fn cancels the dictation silently; Control before fn never starts one. Verified with 20 synthetic Fn + Control holds (10 each order): no transcription, no paste; plain fn still starts dictation. Installed locally in /Applications (build 202612122031), not published as a release.
+
 Tests: --selftest, --hedge-test, --bar-drag-test, --bar-test, --duck-test, --sys-meter with --duck-live or --vp-probe, --pipeline-test, --watcher-test, --edit-test, --summarize-test, --drop-test, --mic-test, --aec-test, --update-test, --snapshot.
 
 Done and verified in 1.0.11
