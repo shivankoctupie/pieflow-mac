@@ -116,3 +116,7 @@
 - **`docs/` is a website (GitHub Pages).** One page, the app's own fonts and colours, real screenshots, install steps and common questions, with a title and description written for what people search: voice dictation for Mac, free, open source, offline. Screenshots come from `--snapshot` with demo data in a throwaway folder, never from real use. The download buttons ask the GitHub API for the newest DMG and fall back to the releases page.
 - **Still in the way of new users: the app is not notarized.** macOS blocks the first launch until the user allows it by hand. Notarizing needs a paid Apple Developer account.
 
+## 1.0.13: Fn + Control belongs to slave's notch (2026-12-12)
+
+- **With fn as the key, a press that has Control in it is left alone.** Control pressed during an fn hold cancels the dictation silently (no paste, no "Cancelled" flash). Control already down when fn arrives starts nothing and does not count toward a double tap. Plain fn is unchanged. Checked with 20 synthetic Fn + Control holds (10 each order): no transcription, no paste.
+
